@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getRepository } from '../lib/data'
 import { createId } from '../lib/data/types'
 import { dateOnly, localDateKey } from '../lib/dates'
+import { releaseLessonConfirmation } from '../lib/hours/syncLessonHours'
 import { hoursFromLesson } from '../lib/money/calculations'
 import type { HourEntry, Lesson } from '../types'
 import { useAuth } from '../contexts/AuthContext'
@@ -74,7 +75,13 @@ export function useHourEntries(yearMonth: string) {
 
   const removeEntry = async (entryId: string) => {
     if (!user) return
-    await getRepository().deleteHourEntry(user.uid, entryId)
+    const repo = getRepository()
+    const entries = await repo.listHourEntries(user.uid)
+    const entry = entries.find((item) => item.id === entryId)
+    await repo.deleteHourEntry(user.uid, entryId)
+    if (entry?.lessonId) {
+      await releaseLessonConfirmation(repo, user.uid, entry.lessonId)
+    }
     await refresh()
   }
 

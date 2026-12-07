@@ -92,6 +92,10 @@ export function createFirebaseRepository(): DataRepository {
         .map((item) => ({ id: item.id, ...item.data() }) as Lesson)
         .filter((lesson) => localDateKey(lesson.startAt).startsWith(yearMonth))
     },
+    async getLesson(uid, lessonId) {
+      const snap = await getDoc(doc(getDb(), 'users', uid, 'lessons', lessonId))
+      return snap.exists() ? ({ id: snap.id, ...snap.data() } as Lesson) : null
+    },
     async upsertLesson(uid, lesson) {
       const { id, ...data } = lesson
       await setDoc(doc(getDb(), 'users', uid, 'lessons', id), data, { merge: true })

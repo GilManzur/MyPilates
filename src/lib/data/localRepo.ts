@@ -101,6 +101,9 @@ export function createLocalRepository(): DataRepository {
         .filter((lesson) => localDateKey(lesson.startAt).startsWith(yearMonth))
         .sort((a, b) => a.startAt.localeCompare(b.startAt))
     },
+    async getLesson(uid, lessonId) {
+      return (readStore().lessons[uid] ?? []).find((lesson) => lesson.id === lessonId) ?? null
+    },
     async upsertLesson(uid, lesson) {
       const store = readStore()
       const list = store.lessons[uid] ?? []

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getRepository } from '../lib/data'
 import { createId } from '../lib/data/types'
+import { syncConfirmedLessonHours } from '../lib/hours/syncLessonHours'
 import { hoursFromLesson } from '../lib/money/calculations'
 import { buildWeeklyOccurrences } from '../lib/recurrence'
 import type { Lesson } from '../types'
@@ -66,7 +67,9 @@ export function useLessons(yearMonth: string) {
     if (!user) return
     const existing = input.id ? lessons.find((l) => l.id === input.id) : undefined
     const lesson = buildLesson(input, existing)
-    await getRepository().upsertLesson(user.uid, lesson)
+    const repo = getRepository()
+    await repo.upsertLesson(user.uid, lesson)
+    await syncConfirmedLessonHours(repo, user.uid, lesson)
     await refresh()
     return lesson
   }

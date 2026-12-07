@@ -42,7 +42,9 @@ export function HoursPage() {
       title: 'למחוק את רשומת השעות?',
       message: 'הרשומה תוסר מהחודש. אם היא הגיעה משיעור, ניתן לאשר אותו שוב מאוחר יותר.',
       confirmLabel: 'מחקי',
-      onConfirm: () => void removeEntry(entryId),
+      onConfirm: () => {
+        void removeEntry(entryId).then(() => refreshLessons())
+      },
     })
 
   const studioMap = useMemo(

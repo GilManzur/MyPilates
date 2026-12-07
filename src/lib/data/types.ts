@@ -33,6 +33,7 @@ export interface DataRepository {
   upsertStudio(uid: string, studio: Studio): Promise<void>
   deleteStudio(uid: string, studioId: string): Promise<void>
   listLessons(uid: string, yearMonth: string): Promise<Lesson[]>
+  getLesson(uid: string, lessonId: string): Promise<Lesson | null>
   upsertLesson(uid: string, lesson: Lesson): Promise<void>
   deleteLesson(uid: string, lessonId: string): Promise<void>
   listHourEntries(uid: string, yearMonth?: string): Promise<HourEntry[]>
